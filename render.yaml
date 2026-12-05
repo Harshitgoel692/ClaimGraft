@@ -1,0 +1,55 @@
+envVarGroups:
+  - name: claimgraft-node-call-auth
+    envVars:
+      - key: NODE_CALL_TOKEN
+        generateValue: true
+
+services:
+  - type: web
+    name: claimgraft-node-policy
+    runtime: docker
+    dockerfilePath: ./node-policy-core/Dockerfile
+    dockerContext: ./node-policy-core
+    region: oregon
+    plan: free
+    envVars:
+      - key: GC_PROJECT_KEY
+        sync: false
+      - key: GG_GV
+        value: "0"
+      - fromGroup: claimgraft-node-call-auth
+
+  - type: web
+    name: claimgraft-python-adjudicator
+    runtime: docker
+    dockerfilePath: ./python-clinical-ai/Dockerfile
+    dockerContext: ./python-clinical-ai
+    region: oregon
+    plan: free
+    envVars:
+      - key: GC_PROJECT_KEY
+        sync: false
+      - key: GG_GV
+        value: "0"
+      - key: CLAIMGRAFT_RENDER_MODE
+        value: live
+      - fromGroup: claimgraft-node-call-auth
+      - key: NODE_GRAFT_HOST
+        fromService:
+          type: web
+          name: claimgraft-node-policy
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+
+  - type: web
+    name: claimgraft-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_GRAFT_MODE
+        value: live
+      - key: VITE_NODE_GRAFT_HOST
+        sync: false
+      - key: VITE_PYTHON_GRAFT_HOST
+        sync: false

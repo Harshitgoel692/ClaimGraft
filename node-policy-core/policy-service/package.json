@@ -1,0 +1,8 @@
+{
+  "name": "policy-rule-core",
+  "version": "1.0.0",
+  "main": "index.js",
+  "dependencies": {
+    "graftcode-context": "1.1.0"
+  }
+}

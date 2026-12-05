@@ -1,0 +1,6 @@
+{
+  "name": "claimgraft-policy-core",
+  "version": "1.0.0",
+  "description": "Zero-API Cashless Health Insurance Policy & Claims Ledger hosted on Graftcode Gateway",
+  "main": "policy-service/index.js"
+}

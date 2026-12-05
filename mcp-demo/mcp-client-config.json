@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "claimgraft-policy-core": {
+      "url": "http://localhost:8080/mcp",
+      "description": "Graftcode Gateway Auto-MCP Server exposing Node.js PolicyRuleCore methods with zero boilerplate"
+    }
+  }
+}

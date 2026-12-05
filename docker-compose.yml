@@ -1,0 +1,40 @@
+services:
+  node-policy-core:
+    build:
+      context: ./node-policy-core
+      dockerfile: Dockerfile
+    container_name: claimgraft-node-policy
+    ports:
+      - "127.0.0.1:8080:80"
+      - "127.0.0.1:8082:81"
+    environment:
+      - GC_PROJECT_KEY=${GC_PROJECT_KEY}
+      - NODE_CALL_TOKEN=${NODE_CALL_TOKEN:-}
+    restart: unless-stopped
+    networks:
+      - claimgraft-net
+
+  python-clinical-ai:
+    build:
+      context: ./python-clinical-ai
+      dockerfile: Dockerfile
+    container_name: claimgraft-python-adjudicator
+    ports:
+      - "127.0.0.1:8081:80"
+      - "127.0.0.1:8083:81"
+    environment:
+      - GC_PROJECT_KEY=${GC_PROJECT_KEY}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.5-flash}
+      - NODE_GRAFT_HOST=${NODE_GRAFT_HOST:-ws://node-policy-core:80/ws}
+      - NODE_CALL_TOKEN=${NODE_CALL_TOKEN:-}
+      - GRAFT_NODE_PACKAGE=${GRAFT_NODE_PACKAGE:-}
+    depends_on:
+      - node-policy-core
+    restart: unless-stopped
+    networks:
+      - claimgraft-net
+
+networks:
+  claimgraft-net:
+    driver: bridge
